@@ -73,13 +73,19 @@ RUN if [ -f package-lock.json ]; then \
 
 FROM node:${NODE_VERSION} AS runner
 
-RUN apt-get update && apt-get install -y ffmpeg python3 curl ca-certificates nodejs && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y ffmpeg python3 curl ca-certificates nodejs unzip && rm -rf /var/lib/apt/lists/*
 
 RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
       -o /usr/local/bin/yt-dlp && \
     chmod a+rx /usr/local/bin/yt-dlp
 
 ENV PATH="/usr/games:${PATH}"
+
+RUN curl -fsSL https://deno.land/install.sh | sh
+
+# Add Deno to the PATH
+ENV DENO_INSTALL="/root/.deno"
+ENV PATH="$DENO_INSTALL/bin:$PATH"
 
 # Set working directory
 WORKDIR /app
