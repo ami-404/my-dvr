@@ -2,6 +2,7 @@ import { log } from "console";
 import { NextRequest, NextResponse } from "next/server";
 import { exec } from "child_process";
 import { promisify } from "util";
+import path from "path";
 // import cokies from @/server/cookies.txt
 
 const execAsync = promisify(exec);
@@ -34,10 +35,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const cookie = path.join(process.cwd(), 'cookies.txt');
+
     //  --cookies @/server/cookies.txt
     // Fetch full JSON info from yt-dlp
     const { stdout } = await execAsync(
-      `yt-dlp --cookies ./cookies.txt --dump-json --no-playlist "${url}"`,
+      `yt-dlp --cookies cookie --dump-json --no-playlist "${url}"`,
     );
     const info = JSON.parse(stdout);
     log(info);
