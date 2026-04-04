@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     //  --cookies @/server/cookies.txt
     // Fetch full JSON info from yt-dlp
     const { stdout } = await execAsync(
-      `yt-dlp --dump-json --no-playlist "${url}"`,
+      `yt-dlp --cookies /server/cookies.txt --dump-json --no-playlist "${url}"`,
     );
     const info = JSON.parse(stdout);
     log(info);
