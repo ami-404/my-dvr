@@ -81,10 +81,11 @@ RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
 
 ENV PATH="/usr/games:${PATH}"
 
+# Add Deno to the PATH
+ENV DENO_INSTALL="/usr/local/deno"
+
 RUN curl -fsSL https://deno.land/install.sh | sh
 
-# Add Deno to the PATH
-ENV DENO_INSTALL="/root/.deno"
 ENV PATH="$DENO_INSTALL/bin:$PATH"
 
 # Set working directory
