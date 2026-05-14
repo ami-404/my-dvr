@@ -2,7 +2,7 @@ import { log } from "console";
 import { NextRequest, NextResponse } from "next/server";
 import { exec } from "child_process";
 import { promisify } from "util";
-import path from "path";
+// import path from "path";
 // import cokies from @/server/cookies.txt
 
 const execAsync = promisify(exec);
@@ -35,13 +35,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const cookie = path.join(process.cwd(), 'cookies.txt');
+    // const cookie = path.join(process.cwd(), 'cookies.txt');
 
     //  --cookies @/server/cookies.txt
     // Fetch full JSON info from yt-dlp
     const { stdout } = await execAsync(
-      `yt-dlp --cookies cookie --dump-json --no-playlist "${url}"`,
+      `yt-dlp --dump-json --no-playlist "${url}"`,
     );
+    // --cookies cookie 
     const info = JSON.parse(stdout);
     log(info);
 
@@ -89,6 +90,7 @@ export async function GET(request: NextRequest) {
 
     videoOnlyFormats.forEach((format) => {
       const qualityLabel = `${format.height}p`;
+      // const existing = mp4Qualities.find((q) => q.qualityLabel === qualityLabel);
       const existing = mp4Qualities.find(
         (q) => q.qualityLabel === qualityLabel && !q.label.includes("No audio"),
       );
@@ -148,11 +150,15 @@ export async function GET(request: NextRequest) {
       mp3Qualities,
       audioFormatId: bestAudio?.format_id || null,
     });
-  } catch (err: any) {
-    console.error("Info error:", err);
-    return NextResponse.json(
-      { error: err?.message || "Failed to fetch video info" },
-      { status: 500 },
-    );
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error("Info error:", err);
+      return NextResponse.json(
+        { error: err?.message || "Failed to fetch video info" },
+        { status: 500 },
+      );
+    } else {
+      console.error("An unexpected error occurred", err);
+    }
   }
 }

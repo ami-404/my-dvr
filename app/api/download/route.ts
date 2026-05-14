@@ -29,7 +29,7 @@ function isValidYouTubeURL(url: string): boolean {
 
 function getVideoTitle(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const proc = spawn('yt-dlp', ['--print', 'title', '--no-playlist', url])
+    const proc = spawn('yt-dlp', ['--print', 'title', '--no-playlist', '--remote-components', 'ejs:npm', '--js-runtimes', 'deno,quickjs',url])
     let title = ''
     proc.stdout.on('data', (chunk) => (title += chunk.toString()))
     proc.stderr.on('data', (err) => console.error('yt-dlp title error:', err.toString()))
@@ -91,7 +91,8 @@ export async function GET(request: NextRequest) {
         .audioCodec('libmp3lame')
         .audioBitrate(bitrate)
         .format('mp3')
-        .outputOption( '-metadata', `artist=${artist}` )
+        .outputOption( '-metadata', `artist=${artist}`)
+        .outputOption( '-metadata', `title=${title}` )
         // .outputOptions([
         //   '-metadata', `title=${title}`,
         //   '-metadata', `artist=${artist}`,
@@ -160,8 +161,12 @@ export async function GET(request: NextRequest) {
         },
       })
     }
-  } catch (err: any) {
-    console.error('Download error:', err)
-    return new Response(err?.message || 'Download failed', { status: 500 })
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      console.error('Download error:', err)
+      return new Response(err?.message || 'Download failed', { status: 500 })
+    } else {
+      console.error("An unexpected error occurred", err);
+    }
   }
 }

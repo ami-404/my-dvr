@@ -79,17 +79,12 @@ RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
       -o /usr/local/bin/yt-dlp && \
     chmod a+rx /usr/local/bin/yt-dlp
 
-ENV PATH="/usr/games:${PATH}"
-
 # Add Deno to the PATH
-ENV DENO_INSTALL="/usr/local/deno"
-
+ENV DENO_INSTALL="/usr/local"
 RUN curl -fsSL https://deno.land/install.sh | sh
 
+ENV PATH="/usr/games:/usr/local/bin:/usr/local/deno/bin:${PATH}"
 ENV PATH="$DENO_INSTALL/bin:$PATH"
-
-# Set working directory
-WORKDIR /app
 
 # Set production environment variables
 ENV NODE_ENV=production
@@ -100,6 +95,10 @@ ENV HOSTNAME="0.0.0.0"
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the run time.
 ENV NEXT_TELEMETRY_DISABLED=1
+
+
+# Set working directory
+WORKDIR /app
 
 # Copy production assets
 COPY --from=builder --chown=node:node /app/public ./public
